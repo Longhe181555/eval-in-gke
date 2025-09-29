@@ -6,9 +6,11 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 const CLOUD_RUN_API_URL = process.env.CLOUD_RUN_API_URL || "https://eval-api-gateway-337494334022.us-central1.run.app";
 const GCS_BUCKET_NAME = process.env.GCS_BUCKET_NAME || "eval-baseline-outputs-20250928";
 const GCS_BUCKET_URI = process.env.GCS_BUCKET_URI || "gs://eval-baseline-outputs-20250928";
+const USE_MOCK_CLOUD = process.env.USE_MOCK_CLOUD === "true";
 
 // Middleware
 app.use(express.json());
@@ -88,8 +90,23 @@ async function fetchBaselineMetrics() {
   }
 
   try {
+    if (USE_MOCK_CLOUD) {
+      // Simulate baseline metrics
+      console.log("[MOCK] Returning fake baseline metrics");
+      const mockMetrics = {
+        queries: {
+          Q1: { avg_time: 100, status: "success", correctness_check: true },
+          Q2: { avg_time: 120, status: "success", correctness_check: true },
+          Q3: { avg_time: 110, status: "success", correctness_check: true },
+        },
+        summary: { total: 100 }
+      };
+      data.baselineMetrics = mockMetrics;
+      await saveData(data);
+      return mockMetrics;
+    }
+    // ...existing code...
     console.log("Fetching baseline metrics from Cloud Run...");
-
     // Create baseline job
     const jobResponse = await axios.post(`${CLOUD_RUN_API_URL}/api/v1/jobs`, {
       type: "baseline",
@@ -99,22 +116,17 @@ async function fetchBaselineMetrics() {
         events_count: 1000000,
       },
     });
-
     const jobId = jobResponse.data.job_id;
     console.log(`Baseline job created: ${jobId}`);
-
     // Poll for completion
     let completed = false;
     let attempts = 0;
     const maxAttempts = 60; // Wait up to 30 minutes
-
     while (!completed && attempts < maxAttempts) {
       await new Promise((resolve) => setTimeout(resolve, 30000)); // Wait 30 seconds
-
       try {
         const statusResponse = await axios.get(`${CLOUD_RUN_API_URL}/api/v1/jobs/${jobId}/status`);
         console.log(`Baseline job status: ${statusResponse.data.status}`);
-
         if (statusResponse.data.status === "completed") {
           const resultsResponse = await axios.get(`${CLOUD_RUN_API_URL}/api/v1/jobs/${jobId}/results`);
           data.baselineMetrics = resultsResponse.data.summary;
@@ -128,10 +140,8 @@ async function fetchBaselineMetrics() {
       } catch (error) {
         console.error("Error checking baseline job status:", error.message);
       }
-
       attempts++;
     }
-
     console.error("Failed to fetch baseline metrics");
     return null;
   } catch (error) {
@@ -235,34 +245,38 @@ app.post("/api/submissions", authenticate, async (req, res) => {
 
   try {
     const data = await loadData();
-
-    // Create submission job
-    const jobResponse = await axios.post(`${CLOUD_RUN_API_URL}/api/v1/jobs`, {
-      type: "submission",
-      repo_url: repo_url,
-      config: {
-        timeout: 600000, // 10 minutes
-        exec_per_query: 3,
-      },
-    });
-
+    let jobId;
+    if (USE_MOCK_CLOUD) {
+      // Simulate job creation
+      jobId = `mockjob_${Date.now()}`;
+      console.log(`[MOCK] Simulating submission job: ${jobId}`);
+    } else {
+      // Create submission job on Cloud Run
+      const jobResponse = await axios.post(`${CLOUD_RUN_API_URL}/api/v1/jobs`, {
+        type: "submission",
+        repo_url: repo_url,
+        config: {
+          timeout: 600000, // 10 minutes
+          exec_per_query: 3,
+        },
+      });
+      jobId = jobResponse.data.job_id;
+    }
     const submission = {
       id: `sub_${Date.now()}`,
       teamId: req.user.id,
       teamName: req.user.name,
       repoUrl: repo_url,
-      jobId: jobResponse.data.job_id,
+      jobId: jobId,
       status: "evaluating", // evaluating, evaluated, failed
       submittedAt: new Date().toISOString(),
       autoScore: null,
       judgeScores: [],
       metrics: null,
     };
-
     data.submissions.push(submission);
-    data.jobStatuses[jobResponse.data.job_id] = "queued";
+    data.jobStatuses[jobId] = "queued";
     await saveData(data);
-
     res.json({
       message: "Submission created successfully",
       submission: {
@@ -271,6 +285,31 @@ app.post("/api/submissions", authenticate, async (req, res) => {
         status: submission.status,
       },
     });
+
+    // In mock mode, simulate evaluation after a short delay
+    if (USE_MOCK_CLOUD) {
+      setTimeout(async () => {
+        const data2 = await loadData();
+        const sub = data2.submissions.find((s) => s.id === submission.id);
+        if (sub && sub.status === "evaluating") {
+          sub.status = "evaluated";
+          sub.metrics = {
+            queries: {
+              Q1: { avg_time: 120, status: "success", correctness_check: true },
+              Q2: { avg_time: 140, status: "success", correctness_check: true },
+              Q3: { avg_time: 130, status: "success", correctness_check: true },
+            },
+            summary: { total: 100 }
+          };
+          // Use baseline metrics for scoring if available
+          const baseline = data2.baselineMetrics;
+          sub.autoScore = calculateScore(sub.metrics, baseline);
+          sub.completedAt = new Date().toISOString();
+          await saveData(data2);
+          console.log(`[MOCK] Submission ${sub.id} auto-evaluated.`);
+        }
+      }, 2000); // 2 seconds delay
+    }
   } catch (error) {
     console.error("Error creating submission:", error.message);
     res.status(500).json({ error: "Failed to create submission" });
@@ -370,16 +409,26 @@ app.get("/api/gcs/list", authenticate, async (req, res) => {
   }
 
   try {
+    if (USE_MOCK_CLOUD) {
+      // Simulate GCS bucket listing
+      console.log("[MOCK] Listing fake GCS bucket contents");
+      return res.json({
+        bucket: GCS_BUCKET_URI,
+        files: [
+          `${GCS_BUCKET_URI}/mock-result-1.json`,
+          `${GCS_BUCKET_URI}/mock-result-2.json`,
+        ],
+      });
+    }
+    // ...existing code...
     const { exec } = require("child_process");
     const { promisify } = require("util");
     const execAsync = promisify(exec);
-
     const { stdout } = await execAsync(`gsutil ls ${GCS_BUCKET_URI}/`);
     const files = stdout
       .trim()
       .split("\n")
       .filter((line) => line.trim());
-
     res.json({
       bucket: GCS_BUCKET_URI,
       files: files,
