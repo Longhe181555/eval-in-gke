@@ -11,6 +11,8 @@ const CLOUD_RUN_API_URL = process.env.CLOUD_RUN_API_URL || "https://eval-api-gat
 const GCS_BUCKET_NAME = process.env.GCS_BUCKET_NAME || "eval-baseline-outputs-20250928";
 const GCS_BUCKET_URI = process.env.GCS_BUCKET_URI || "gs://eval-baseline-outputs-20250928";
 const USE_MOCK_CLOUD = process.env.USE_MOCK_CLOUD === "true";
+const USE_GCS_EMULATOR = process.env.USE_GCS_EMULATOR === "true";
+const LOCAL_GCS_DATA_DIR = path.join(__dirname, "data");
 
 // Middleware
 app.use(express.json());
@@ -156,13 +158,15 @@ async function monitorJobStatuses() {
 
   for (const [jobId, status] of Object.entries(data.jobStatuses)) {
     if (status === "running" || status === "queued") {
+      if (USE_MOCK_CLOUD) {
+        // In mock mode, skip monitoring as auto-evaluation is handled elsewhere
+        continue;
+      }
       try {
         const statusResponse = await axios.get(`${CLOUD_RUN_API_URL}/api/v1/jobs/${jobId}/status`);
-
         if (statusResponse.data.status === "completed") {
           // Fetch results and update submission
           const resultsResponse = await axios.get(`${CLOUD_RUN_API_URL}/api/v1/jobs/${jobId}/results`);
-
           const submission = data.submissions.find((s) => s.jobId === jobId);
           if (submission) {
             submission.metrics = resultsResponse.data.summary;
@@ -170,7 +174,6 @@ async function monitorJobStatuses() {
             submission.autoScore = calculateScore(submission.metrics, data.baselineMetrics);
             submission.completedAt = new Date().toISOString();
           }
-
           data.jobStatuses[jobId] = "completed";
           await saveData(data);
           console.log(`Job ${jobId} completed and results updated`);
@@ -180,7 +183,6 @@ async function monitorJobStatuses() {
             submission.status = "failed";
             submission.completedAt = new Date().toISOString();
           }
-
           data.jobStatuses[jobId] = "failed";
           await saveData(data);
           console.log(`Job ${jobId} failed`);
@@ -232,6 +234,7 @@ app.post("/api/auth", async (req, res) => {
 });
 
 // Submit repo for evaluation
+// claimedBy: judgeId if claimed, null otherwise
 app.post("/api/submissions", authenticate, async (req, res) => {
   const { repo_url } = req.body;
 
@@ -273,6 +276,7 @@ app.post("/api/submissions", authenticate, async (req, res) => {
       autoScore: null,
       judgeScores: [],
       metrics: null,
+      claimedBy: null, // judgeId if claimed
     };
     data.submissions.push(submission);
     data.jobStatuses[jobId] = "queued";
@@ -342,21 +346,60 @@ app.get("/api/submissions/:id", async (req, res) => {
   res.json(submission);
 });
 
-// Judge submission
-app.post("/api/submissions/:id/judge", authenticate, async (req, res) => {
-  const { criteria1, criteria2, criteria3 } = req.body;
-
+// Claim a submission for judging
+app.post("/api/submissions/:id/claim", authenticate, async (req, res) => {
   if (req.user.role !== "judge") {
-    return res.status(403).json({ error: "Only judges can score submissions" });
+    return res.status(403).json({ error: "Only judges can claim submissions" });
   }
-
   const data = await loadData();
   const submission = data.submissions.find((s) => s.id === req.params.id);
-
   if (!submission) {
     return res.status(404).json({ error: "Submission not found" });
   }
+  if (submission.claimedBy && submission.claimedBy !== req.user.id) {
+    return res.status(409).json({ error: "Submission already claimed by another judge" });
+  }
+  submission.claimedBy = req.user.id;
+  await saveData(data);
+  res.json({ message: "Submission claimed", claimedBy: req.user.id });
+});
 
+// Unclaim a submission
+app.post("/api/submissions/:id/unclaim", authenticate, async (req, res) => {
+  if (req.user.role !== "judge") {
+    return res.status(403).json({ error: "Only judges can unclaim submissions" });
+  }
+  const data = await loadData();
+  const submission = data.submissions.find((s) => s.id === req.params.id);
+  if (!submission) {
+    return res.status(404).json({ error: "Submission not found" });
+  }
+  if (submission.claimedBy !== req.user.id) {
+    return res.status(403).json({ error: "You have not claimed this submission" });
+  }
+  submission.claimedBy = null;
+  await saveData(data);
+  res.json({ message: "Submission unclaimed" });
+});
+
+// Judge submission (must be claimed by this judge or unclaimed)
+app.post("/api/submissions/:id/judge", authenticate, async (req, res) => {
+  const { criteria1, criteria2, criteria3 } = req.body;
+  if (req.user.role !== "judge") {
+    return res.status(403).json({ error: "Only judges can score submissions" });
+  }
+  const data = await loadData();
+  const submission = data.submissions.find((s) => s.id === req.params.id);
+  if (!submission) {
+    return res.status(404).json({ error: "Submission not found" });
+  }
+  if (submission.claimedBy && submission.claimedBy !== req.user.id) {
+    return res.status(403).json({ error: "Submission claimed by another judge" });
+  }
+  // Optionally, auto-claim if unclaimed
+  if (!submission.claimedBy) {
+    submission.claimedBy = req.user.id;
+  }
   const judgeScore = {
     judgeId: req.user.id,
     judgeName: req.user.name,
@@ -366,13 +409,10 @@ app.post("/api/submissions/:id/judge", authenticate, async (req, res) => {
     totalScore: (Number(criteria1) || 0) + (Number(criteria2) || 0) + (Number(criteria3) || 0),
     submittedAt: new Date().toISOString(),
   };
-
   // Remove existing score from this judge
   submission.judgeScores = submission.judgeScores.filter((s) => s.judgeId !== req.user.id);
   submission.judgeScores.push(judgeScore);
-
   await saveData(data);
-
   res.json({ message: "Score submitted successfully", judgeScore });
 });
 
@@ -402,36 +442,17 @@ app.get("/api/leaderboard", async (req, res) => {
   res.json(leaderboard);
 });
 
-// Get GCS bucket contents
+// Get GCS bucket contents (real or emulator)
+const gcsUtils = require('./gcs-utils');
 app.get("/api/gcs/list", authenticate, async (req, res) => {
   if (req.user.role !== "judge") {
     return res.status(403).json({ error: "Access denied" });
   }
-
   try {
-    if (USE_MOCK_CLOUD) {
-      // Simulate GCS bucket listing
-      console.log("[MOCK] Listing fake GCS bucket contents");
-      return res.json({
-        bucket: GCS_BUCKET_URI,
-        files: [
-          `${GCS_BUCKET_URI}/mock-result-1.json`,
-          `${GCS_BUCKET_URI}/mock-result-2.json`,
-        ],
-      });
-    }
-    // ...existing code...
-    const { exec } = require("child_process");
-    const { promisify } = require("util");
-    const execAsync = promisify(exec);
-    const { stdout } = await execAsync(`gsutil ls ${GCS_BUCKET_URI}/`);
-    const files = stdout
-      .trim()
-      .split("\n")
-      .filter((line) => line.trim());
+    const files = await gcsUtils.listFiles();
     res.json({
       bucket: GCS_BUCKET_URI,
-      files: files,
+      files: files.map(f => `${GCS_BUCKET_URI}/${f}`),
     });
   } catch (error) {
     console.error("Error listing GCS bucket:", error.message);

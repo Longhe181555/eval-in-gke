@@ -31,8 +31,219 @@
       "password": "team123"
     }
   ],
-  "submissions": [],
+  "submissions": [
+    {
+      "id": "sub_1759120628796",
+      "teamId": "team1",
+      "teamName": "Team Alpha",
+      "repoUrl": "https://github.com/vtvinh24/db-submission.git",
+      "jobId": "mockjob_1759120628796",
+      "status": "evaluated",
+      "submittedAt": "2025-09-29T04:37:08.796Z",
+      "autoScore": 77,
+      "judgeScores": [
+        {
+          "judgeId": "judge1",
+          "judgeName": "Judge Alice",
+          "criteria1": 90,
+          "criteria2": 90,
+          "criteria3": 90,
+          "totalScore": 270,
+          "submittedAt": "2025-09-29T05:03:33.457Z"
+        }
+      ],
+      "metrics": {
+        "queries": {
+          "Q1": {
+            "avg_time": 120,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q2": {
+            "avg_time": 140,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q3": {
+            "avg_time": 130,
+            "status": "success",
+            "correctness_check": true
+          }
+        },
+        "summary": {
+          "total": 100
+        }
+      },
+      "completedAt": "2025-09-29T04:37:10.800Z"
+    },
+    {
+      "id": "sub_1759120698041",
+      "teamId": "team1",
+      "teamName": "Team Alpha",
+      "repoUrl": "https://github.com/vtvinh24/db-submission.git",
+      "jobId": "mockjob_1759120698041",
+      "status": "evaluated",
+      "submittedAt": "2025-09-29T04:38:18.041Z",
+      "autoScore": 77,
+      "judgeScores": [],
+      "metrics": {
+        "queries": {
+          "Q1": {
+            "avg_time": 120,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q2": {
+            "avg_time": 140,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q3": {
+            "avg_time": 130,
+            "status": "success",
+            "correctness_check": true
+          }
+        },
+        "summary": {
+          "total": 100
+        }
+      },
+      "completedAt": "2025-09-29T04:38:20.048Z"
+    },
+    {
+      "id": "sub_1759124987621",
+      "teamId": "team1",
+      "teamName": "Team Alpha",
+      "repoUrl": "https://github.com/vtvinh24/db-submission.git",
+      "jobId": "mockjob_1759124987620",
+      "status": "evaluated",
+      "submittedAt": "2025-09-29T05:49:47.621Z",
+      "autoScore": 77,
+      "judgeScores": [],
+      "metrics": {
+        "queries": {
+          "Q1": {
+            "avg_time": 120,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q2": {
+            "avg_time": 140,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q3": {
+            "avg_time": 130,
+            "status": "success",
+            "correctness_check": true
+          }
+        },
+        "summary": {
+          "total": 100
+        }
+      },
+      "claimedBy": null,
+      "completedAt": "2025-09-29T05:49:49.633Z"
+    },
+    {
+      "id": "sub_1759125063100",
+      "teamId": "team1",
+      "teamName": "Team Alpha",
+      "repoUrl": "https://github.com/vtvinh24/db-submission.git",
+      "jobId": "mockjob_1759125063099",
+      "status": "evaluated",
+      "submittedAt": "2025-09-29T05:51:03.100Z",
+      "autoScore": 77,
+      "judgeScores": [],
+      "metrics": {
+        "queries": {
+          "Q1": {
+            "avg_time": 120,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q2": {
+            "avg_time": 140,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q3": {
+            "avg_time": 130,
+            "status": "success",
+            "correctness_check": true
+          }
+        },
+        "summary": {
+          "total": 100
+        }
+      },
+      "claimedBy": null,
+      "completedAt": "2025-09-29T05:51:05.110Z"
+    },
+    {
+      "id": "sub_1759125440116",
+      "teamId": "team1",
+      "teamName": "Team Alpha",
+      "repoUrl": "https://github.com/vtvinh24/db-submission.git",
+      "jobId": "mockjob_1759125440115",
+      "status": "evaluated",
+      "submittedAt": "2025-09-29T05:57:20.116Z",
+      "autoScore": 77,
+      "judgeScores": [],
+      "metrics": {
+        "queries": {
+          "Q1": {
+            "avg_time": 120,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q2": {
+            "avg_time": 140,
+            "status": "success",
+            "correctness_check": true
+          },
+          "Q3": {
+            "avg_time": 130,
+            "status": "success",
+            "correctness_check": true
+          }
+        },
+        "summary": {
+          "total": 100
+        }
+      },
+      "claimedBy": null,
+      "completedAt": "2025-09-29T05:57:22.123Z"
+    }
+  ],
   "evaluations": [],
-  "baselineMetrics": null,
-  "jobStatuses": {}
+  "baselineMetrics": {
+    "queries": {
+      "Q1": {
+        "avg_time": 100,
+        "status": "success",
+        "correctness_check": true
+      },
+      "Q2": {
+        "avg_time": 120,
+        "status": "success",
+        "correctness_check": true
+      },
+      "Q3": {
+        "avg_time": 110,
+        "status": "success",
+        "correctness_check": true
+      }
+    },
+    "summary": {
+      "total": 100
+    }
+  },
+  "jobStatuses": {
+    "mockjob_1759120628796": "queued",
+    "mockjob_1759120698041": "queued",
+    "mockjob_1759124987620": "queued",
+    "mockjob_1759125063099": "queued",
+    "mockjob_1759125440115": "queued"
+  }
 }

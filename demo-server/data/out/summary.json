@@ -1,0 +1,262 @@
+{
+  "migration": {
+    "status": "missing",
+    "time": "0"
+  },
+  "queries": {
+    "Q10": {
+      "status": "empty"
+    },
+    "Q1": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 566.340,
+          "rows": 10,
+          "bytes": 130
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 523.380,
+          "rows": 10,
+          "bytes": 130
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 763.426,
+          "rows": 10,
+          "bytes": 130
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 520.355,
+          "rows": 10,
+          "bytes": 130
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 777.780,
+          "rows": 10,
+          "bytes": 130
+        }
+      ]
+    },
+    "Q2": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 147.545,
+          "rows": 5,
+          "bytes": 33
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 131.262,
+          "rows": 5,
+          "bytes": 33
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 175.841,
+          "rows": 5,
+          "bytes": 33
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 155.850,
+          "rows": 5,
+          "bytes": 33
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 130.751,
+          "rows": 5,
+          "bytes": 33
+        }
+      ]
+    },
+    "Q3": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 109.184,
+          "rows": 100,
+          "bytes": 3456
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 109.022,
+          "rows": 100,
+          "bytes": 3456
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 114.138,
+          "rows": 100,
+          "bytes": 3456
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 117.625,
+          "rows": 100,
+          "bytes": 3456
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 113.124,
+          "rows": 100,
+          "bytes": 3456
+        }
+      ]
+    },
+    "Q4": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 154.201,
+          "rows": 10,
+          "bytes": 280
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 135.911,
+          "rows": 10,
+          "bytes": 280
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 137.238,
+          "rows": 10,
+          "bytes": 280
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 136.453,
+          "rows": 10,
+          "bytes": 280
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 135.444,
+          "rows": 10,
+          "bytes": 280
+        }
+      ]
+    },
+    "Q5": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 380.363,
+          "rows": 31,
+          "bytes": 496
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 375.957,
+          "rows": 31,
+          "bytes": 496
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 374.827,
+          "rows": 31,
+          "bytes": 496
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 401.917,
+          "rows": 31,
+          "bytes": 496
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 372.201,
+          "rows": 31,
+          "bytes": 496
+        }
+      ]
+    },
+    "Q6": {
+      "status": "success",
+      "runs": [
+        {
+          "run": 1,
+          "status": "success",
+          "time": 448.078,
+          "rows": 100,
+          "bytes": 3576
+        },
+        {
+          "run": 2,
+          "status": "success",
+          "time": 449.708,
+          "rows": 100,
+          "bytes": 3576
+        },
+        {
+          "run": 3,
+          "status": "success",
+          "time": 460.562,
+          "rows": 100,
+          "bytes": 3576
+        },
+        {
+          "run": 4,
+          "status": "success",
+          "time": 460.584,
+          "rows": 100,
+          "bytes": 3576
+        },
+        {
+          "run": 5,
+          "status": "success",
+          "time": 449.497,
+          "rows": 100,
+          "bytes": 3576
+        }
+      ]
+    },
+    "Q7": {
+      "status": "empty"
+    },
+    "Q8": {
+      "status": "empty"
+    },
+    "Q9": {
+      "status": "empty"
+    }
+  },
+  "started_at": "2025-09-28T15:21:10Z",
+  "finished_at": "2025-09-28T15:21:58Z"
+}
